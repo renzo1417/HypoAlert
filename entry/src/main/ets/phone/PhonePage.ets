@@ -86,9 +86,16 @@ export struct PhonePage {
       this.currentTime = formatLocalTime(new Date());
     }, 1000);
     this.streamTimerId = setInterval(() => {
-      if (this.isWatchConnected) {
+      if (!this.isWatchConnected) {
+        return;
+      }
+      if (this.currentTabIndex === 0 && this.ppgReady) {
         this.pushPpgSamples();
         this.drawPPG();
+      }
+      if (this.watchBattery > 20 && Math.random() < 0.008) {
+        this.watchBattery -= 1;
+        this.connManager.setBattery(this.watchBattery);
       }
     }, 110);
   }
@@ -144,10 +151,6 @@ export struct PhonePage {
       if (this.ppgData.length > this.PPG_LEN) {
         this.ppgData.shift();
       }
-    }
-    if (this.watchBattery > 20 && Math.random() < 0.008) {
-      this.watchBattery -= 1;
-      this.connManager.setBattery(this.watchBattery);
     }
   }
 
